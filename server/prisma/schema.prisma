@@ -10,44 +10,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  ADMIN
-  DOCTOR
-  NURSE
-  STAFF
-}
-
-enum BedType {
-  ICU
-  GENERAL
-  EMERGENCY
-}
-
-enum BedStatus {
-  AVAILABLE
-  OCCUPIED
-  MAINTENANCE
-}
-
-enum AppointmentStatus {
-  SCHEDULED
-  COMPLETED
-  CANCELLED
-  IN_PROGRESS
-}
-
-enum Gender {
-  MALE
-  FEMALE
-  OTHER
-}
+// Enums removed for SQLite compatibility
+// Role: ADMIN, DOCTOR, NURSE, STAFF
+// BedType: ICU, GENERAL, EMERGENCY
+// BedStatus: AVAILABLE, OCCUPIED, MAINTENANCE
+// AppointmentStatus: SCHEDULED, COMPLETED, CANCELLED, IN_PROGRESS
+// Gender: MALE, FEMALE, OTHER
 
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
   password  String
   name      String
-  role      Role
+  role      String // ADMIN, DOCTOR, NURSE, STAFF
   phone     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -91,7 +66,7 @@ model Patient {
   email           String?
   phone           String
   dateOfBirth     DateTime
-  gender          Gender
+  gender          String // MALE, FEMALE, OTHER
   address         String
   bloodGroup      String?
   emergencyContact String
@@ -111,10 +86,10 @@ model Patient {
 model Bed {
   id         String    @id @default(uuid())
   bedNumber  String    @unique
-  bedType    BedType
+  bedType    String // ICU, GENERAL, EMERGENCY
   department String
   floor      Int
-  status     BedStatus @default(AVAILABLE)
+  status     String @default("AVAILABLE") // AVAILABLE, OCCUPIED, MAINTENANCE
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
@@ -141,7 +116,7 @@ model Appointment {
   doctorId    String
   date        DateTime
   timeSlot    String            // e.g., "10:00-10:30"
-  status      AppointmentStatus @default(SCHEDULED)
+  status      String            @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED, IN_PROGRESS
   symptoms    String?
   diagnosis   String?
   prescription String?
