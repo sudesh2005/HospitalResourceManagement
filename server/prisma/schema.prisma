@@ -1,0 +1,196 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  NURSE
+  STAFF
+}
+
+enum BedType {
+  ICU
+  GENERAL
+  EMERGENCY
+}
+
+enum BedStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  IN_PROGRESS
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  doctor    Doctor?
+}
+
+model Doctor {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  specialization String
+  qualification  String
+  experience     Int      // years
+  available      Boolean  @default(true)
+  consultationFee Float   @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  schedules    Schedule[]
+}
+
+model Schedule {
+  id        String   @id @default(uuid())
+  doctorId  String
+  dayOfWeek Int      // 0-6 (Sunday-Saturday)
+  startTime String   // HH:MM format
+  endTime   String   // HH:MM format
+  createdAt DateTime @default(now())
+
+  // Relations
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+}
+
+model Patient {
+  id              String   @id @default(uuid())
+  name            String
+  email           String?
+  phone           String
+  dateOfBirth     DateTime
+  gender          Gender
+  address         String
+  bloodGroup      String?
+  emergencyContact String
+  medicalHistory  String?  // JSON string or text
+  allergies       String?
+  admissionDate   DateTime?
+  dischargeDate   DateTime?
+  isAdmitted      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  appointments Appointment[]
+  bedAssignment BedAssignment?
+}
+
+model Bed {
+  id         String    @id @default(uuid())
+  bedNumber  String    @unique
+  bedType    BedType
+  department String
+  floor      Int
+  status     BedStatus @default(AVAILABLE)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  // Relations
+  assignments BedAssignment[]
+}
+
+model BedAssignment {
+  id             String    @id @default(uuid())
+  bedId          String
+  patientId      String    @unique
+  assignedAt     DateTime  @default(now())
+  dischargedAt   DateTime?
+  notes          String?
+
+  // Relations
+  bed     Bed     @relation(fields: [bedId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+}
+
+model Appointment {
+  id          String            @id @default(uuid())
+  patientId   String
+  doctorId    String
+  date        DateTime
+  timeSlot    String            // e.g., "10:00-10:30"
+  status      AppointmentStatus @default(SCHEDULED)
+  symptoms    String?
+  diagnosis   String?
+  prescription String?
+  notes       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  // Relations
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor  Doctor  @relation(fields: [doctorId], references: [id])
+}
+
+model InventoryItem {
+  id            String    @id @default(uuid())
+  name          String
+  category      String    // Medicine, Equipment, Supplies
+  quantity      Int
+  unit          String    // pieces, boxes, bottles, etc.
+  minStockLevel Int       @default(10)
+  expiryDate    DateTime?
+  supplier      String?
+  price         Float     @default(0)
+  location      String?   // Storage location
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Equipment {
+  id              String   @id @default(uuid())
+  name            String
+  equipmentType   String
+  serialNumber    String   @unique
+  status          String   // Available, In Use, Maintenance, Damaged
+  location        String
+  purchaseDate    DateTime
+  lastMaintenance DateTime?
+  nextMaintenance DateTime?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  userId      String
+  userName    String
+  action      String
+  entity      String   // Patient, Doctor, Bed, etc.
+  entityId    String?
+  description String
+  timestamp   DateTime @default(now())
+}
