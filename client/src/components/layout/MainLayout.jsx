@@ -14,7 +14,8 @@ import {
     X,
     Bell,
     Settings,
-    Activity
+    Activity,
+    TrendingUp
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -36,6 +37,7 @@ const MainLayout = () => {
         { path: '/appointments', icon: Calendar, label: 'Appointments', roles: ['ADMIN', 'DOCTOR', 'NURSE', 'STAFF'] },
         { path: '/inventory', icon: Package, label: 'Inventory', roles: ['ADMIN', 'STAFF'] },
         { path: '/equipment', icon: Wrench, label: 'Equipment', roles: ['ADMIN', 'STAFF'] },
+        { path: '/predictions', icon: TrendingUp, label: 'Predictions', roles: ['ADMIN', 'DOCTOR', 'STAFF'] },
     ];
 
     const filteredNavItems = navItems.filter(item => item.roles.includes(user?.role));

@@ -11,6 +11,7 @@ import BedsPage from './pages/BedsPage';
 import AppointmentsPage from './pages/AppointmentsPage';
 import InventoryPage from './pages/InventoryPage';
 import EquipmentPage from './pages/EquipmentPage';
+import PredictionsPage from './pages/PredictionsPage';
 
 // Layout
 import MainLayout from './components/layout/MainLayout';
@@ -65,6 +66,7 @@ function App() {
             <Route path="appointments" element={<AppointmentsPage />} />
             <Route path="inventory" element={<InventoryPage />} />
             <Route path="equipment" element={<EquipmentPage />} />
+            <Route path="predictions" element={<PredictionsPage />} />
           </Route>
 
           {/* 404 */}
